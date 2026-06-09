@@ -1,0 +1,47 @@
+services:
+
+  agrosphere-h2-rm563485:
+    image: oscarfonts/h2
+
+    container_name: agrosphere-h2-rm563485
+
+    ports:
+      - "1521:1521"
+      - "81:81"
+
+    environment:
+      H2_OPTIONS: "-tcp -tcpAllowOthers -ifNotExists"
+
+    volumes:
+      - h2-data:/opt/h2-data
+
+    networks:
+      - agrosphere-network
+
+    restart: always
+
+  agrosphere-app-rm563485:
+    build: .
+
+    container_name: agrosphere-app-rm563485
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+
+    depends_on:
+      - agrosphere-h2-rm563485
+
+    networks:
+      - agrosphere-network
+
+    restart: always
+
+volumes:
+  h2-data:
+
+networks:
+  agrosphere-network:
+    driver: bridge
